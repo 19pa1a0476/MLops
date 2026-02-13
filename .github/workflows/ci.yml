@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint-and-smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install inference dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/inference/requirements.txt
+
+      - name: Validate FastAPI import
+        run: python -c "from services.inference.app.main import app; print(app.title)"
+
+      - name: Validate Docker Compose syntax
+        run: docker compose -f docker-compose.yml config >/dev/null
+
+  build-inference-image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build inference image
+        run: docker build -t mlops-inference:ci ./services/inference

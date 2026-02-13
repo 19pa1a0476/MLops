@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local data
+*.db
+
+# Docker
+postgres_data/
+minio_data/
+
+# IDE
+.vscode/
+.idea/
